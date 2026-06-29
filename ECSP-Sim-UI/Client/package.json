@@ -1,0 +1,13 @@
+{
+  "name": "simulator-control-panel",
+  "version": "1.0.0",
+  "description": "HTML page to control main-execution.js and platform-simulator.js",
+  "main": "controller.js",
+  "scripts": {
+    "start": "node controller.js"
+  },
+  "dependencies": {
+    "axios": "^1.16.0",
+    "express": "^4.21.2"
+  }
+}

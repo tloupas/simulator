@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# results
+results/
+
+# Generated output
+*.csv
+*.txt
+
+# Report
+report/
+
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

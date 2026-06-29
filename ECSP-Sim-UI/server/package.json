@@ -1,0 +1,23 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main-execution.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.16.0",
+    "csv-parser": "^3.2.1",
+    "csv-writer": "^1.6.0",
+    "express": "^5.2.1",
+    "ip": "^2.0.1",
+    "json2csv": "^6.0.0-alpha.2",
+    "perf_hooks": "^0.0.1",
+    "seedrandom": "^3.0.5"
+  }
+}

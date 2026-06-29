@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECSP-Sim Control Panel</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ee;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 24px auto;
+      padding: 0 16px 28px;
+    }
+
+    .header-card,
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .header-card {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    code {
+      background: #eef2ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    .primary { background: var(--primary); color: #fff; }
+    .secondary { background: #e5e7eb; color: #111827; }
+    .success { background: var(--success); color: #fff; }
+    .danger { background: var(--danger); color: #fff; }
+    .warning { background: var(--warning); color: #fff; }
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .soft-card {
+      border: 1px dashed #cfd8e3;
+      background: #f9fbff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .schema-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff8eb;
+      border: 1px solid #f3d7a1;
+      color: #8a5a00;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .grid, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #374151;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: -2px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cfd8e3;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-family: monospace;
+    }
+
+    input[type="checkbox"] {
+      transform: scale(1.12);
+      margin-right: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 0 2px;
+    }
+
+    .section-block {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+      background: #fcfdff;
+    }
+
+    .section-block h3 {
+      margin-bottom: 4px;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .status, .logs {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+    }
+
+    .status {
+      background: #f3f4f6;
+      min-height: 90px;
+    }
+
+    .logs {
+      min-height: 240px;
+      max-height: 520px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+      background: #111827;
+      color: #e5e7eb;
+    }
+
+    .summary-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+    .mini-btn { padding: 7px 12px; font-size: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .mono { font-family: monospace; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+
+    .metric-card {
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric-card .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-card .metric-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    .results-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table.results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .results-table th,
+    .results-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef2f7;
+      text-align: left;
+    }
+
+    .results-table th {
+      background: #f8fafc;
+      color: #334155;
+      position: sticky;
+      top: 0;
+    }
+
+    .results-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+
+    .settings-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #e5e7eb;
+      color: #111827;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .settings-content {
+      overflow: hidden;
+    }
+
+    .results-panel,
+    .settings-panel {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .summary-box,
+    .status,
+    .logs,
+    .metric-card,
+    .section-block,
+    .results-table-wrap {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    #resultsContent {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .results-dashboard-card {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .sticky-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .settings-actions.centered {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #e5e7eb;
+    }
+
+    .settings-actions.centered button {
+    min-width: 160px;
+    }
+
+    #btnSave {
+    font-weight: bold;
+    }
+
+
+    .activity-status-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fcfdff;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .activity-status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .activity-status-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .activity-status-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-meta-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fbff;
+      padding: 10px 12px;
+    }
+
+    .status-meta-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .status-meta-value {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .status-success {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .status-warning {
+      border-color: #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .status-error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .status-info {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .status-running { color: #059669 !important; }
+    .status-stopped { color: #dc2626 !important; }
+    .status-waiting { color: #d97706 !important; }
+    .status-idle { color: #6b7280 !important; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <h1>ECSP-Sim Control Panel</h1>
+      <hr/>
+      <p class="muted">
+        To use the simulator, ensure that the server-side component is running first. Then, load, configure, and save the settings. Finally, run the client-side component to send the configuration to the server and wait for the results to be received. 
+      </p>
+      <hr/>
+      <div class="toolbar">
+                <button id="btnStart" class="success" onclick="startMainExecution()"></button>
+        <button id="btnRun" class="primary" onclick="runPlatformSimulator()"></button>
+        <button id="btnStop" class="danger" onclick="stopMainExecution()"></button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="section-title">
+            
+            
+          </div>
+          
+
+          <div id="formRoot"></div>
+
+          <div id="configSummary" class="summary-box" style="margin-top: 14px;">
+            <strong>Current selection</strong><br>
+            Mode: <span class="mono">-</span><br>
+            Algorithm: <span class="mono">-</span><br>
+            Scale: <span class="mono">-</span><br><br>
+          </div>
+
+        <div class="settings-actions centered">
+        <button id="btnReload" class="secondary" onclick="reloadConfig()"></button>
+        <button id="btnRawJson" class="warning" onclick="toggleRawJson()"></button>
+        <button id="btnSave" class="primary" onclick="saveConfig()"></button>
+        </div>
+        </div>
+
+        <div class="card hidden" id="rawJsonCard">
+          <div class="section-title">
+            <h2>Raw JSON</h2>
+            <button class="secondary mini-btn" onclick="formatJSON()">Format JSON</button>
+          </div>
+          <textarea id="configBox" placeholder="Loading configuration..."></textarea>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="section-title">
+            <h2>System Status</h2>
+            <span id="systemStatusBadge" class="badge">Idle</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Server Status</div>
+              <div id="serverStatus" class="metric-value status-stopped">Stopped</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Client Status</div>
+              <div id="clientStatus" class="metric-value status-idle">Idle</div>
+            </div>
+          </div>
+
+          
+            <div class="activity-status-meta">
+            </div>
+            <div id="status" class="status status-info">Ready. Load or save a configuration, generate a new scenario, or run an algorithm.</div>
+          
+        </div>
+
+        <div class="card" id="resultsDashboardCard">
+          <div class="section-title">
+            <h2>Results Dashboard</h2>
+            <span class="badge" id="resultsBadge">No parsed results</span>
+          </div>
+
+          <div class="section-block">
+            <h3>Display Options</h3>
+            <div class="section-subtitle">Choose which parts of the simulator output to show.</div>
+            <div class="grid-3" id="resultsToggles">
+              <div class="checkbox-row"><input type="checkbox" id="toggleOverview" checked><label for="toggleOverview">Overview</label></div>
+                            <div class="checkbox-row"><input type="checkbox" id="toggleInfrastructure" checked><label for="toggleInfrastructure">Infrastructure / Runtime</label></div>
+              <div class="checkbox-row"><input type="checkbox" id="toggleTiers" checked><label for="toggleTiers">Tier Distribution</label></div>
+              <div class="checkbox-row"><input type="checkbox" id="togglePerService" checked><label for="togglePerService">Per-Service Metrics</label></div>
+              <div class="checkbox-row"><input type="checkbox" id="toggleFinalSolution"><label for="toggleFinalSolution">Final Solution</label></div>
+              <div class="checkbox-row"><input type="checkbox" id="toggleRawOutput"><label for="toggleRawOutput">Raw Output</label></div>
+            </div>
+            <div class="grid" style="margin-top: 12px;">
+              <div class="field">
+                <label for="serviceSearch">Service Search</label>
+                <input type="text" id="serviceSearch" placeholder="e.g., service54" />
+                <div class="help">Filters the per-service tables.</div>
+              </div>
+              <div class="field">
+                <label for="serviceLimit">Services to show</label>
+                <select id="serviceLimit">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="all">All available</option>
+                </select>
+                <div class="help">Shows up to the selected number of services, or all available services.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="resultsSummary" class="summary-box">Run the simulator to see organised results here.</div>
+          <div id="resultsContent"></div>
+
+          <div class="section-block hidden" id="rawOutputBlock">
+            <h3>Raw Output</h3>
+            <div class="section-subtitle">Original simulator output.</div>
+            <div id="rawOutputStatus" class="status">Ready.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Logs</h2>
+          <div id="logs" class="logs">No logs yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const configBox = document.getElementById("configBox");
+    const statusBox = document.getElementById("status");
+    const rawOutputStatusBox = document.getElementById("rawOutputStatus");
+    const activityStatusBadge = document.getElementById("activityStatusBadge");
+    const activityTypeEl = document.getElementById("activityType");
+    const activityModeEl = document.getElementById("activityMode");
+    const activityAlgoEl = document.getElementById("activityAlgo");
+    const logsBox = document.getElementById("logs");
+    const formRoot = document.getElementById("formRoot");
+    const configSummary = document.getElementById("configSummary");
+    const rawJsonCard = document.getElementById("rawJsonCard");
+    const resultsContent = document.getElementById("resultsContent");
+    const resultsSummary = document.getElementById("resultsSummary");
+    const resultsBadge = document.getElementById("resultsBadge");
+    const rawOutputBlock = document.getElementById("rawOutputBlock");
+    const serviceSearchInput = document.getElementById("serviceSearch");
+    const serviceLimitSelect = document.getElementById("serviceLimit");
+    const systemStatusBadge = document.getElementById("systemStatusBadge");
+    const serverStatusEl = document.getElementById("serverStatus");
+    const clientStatusEl = document.getElementById("clientStatus");
+    const resultsDashboardCard = document.getElementById("resultsDashboardCard");
+
+    let latestSimulatorOutput = "";
+    let latestParsedResults = null;
+
+
+    let configData = null;
+    let logsInterval = null;
+
+    const ALGO_OPTIONS = ["GA", "PSO", "SA", "popSA", "SCA", "DE", "GWO", "FA", "WOA", "PSODE", "PSOGA", "GAPSO", "pHybrid", "FLUDL", "NCOGA", "TCA", "LRC", "MDS", "MR", "MP", "LP"];
+    const TYPE_OPTIONS = [
+      { value: "current", label: "Existing Scenario" },
+      { value: "fault", label: "Existing Scenario (Fault Tolerance Mode)" },
+      { value: "new", label: "Create New Scenario" }
+    ];
+
+    function getFilteredAlgorithms(cfg = configData) {
+      const mode = cfg?.type;
+      if (mode === "fault") return ["FLUDL"];
+      if (mode === "current") return ALGO_OPTIONS.filter(algo => algo !== "FLUDL");
+      return ALGO_OPTIONS;
+    }
+
+    function normalizeAlgorithmSelection() {
+      if (!configData) return;
+      const allowedAlgorithms = getFilteredAlgorithms(configData);
+
+      if (configData.type === "new") {
+        configData.algo = "";
+        return;
+      }
+
+      if (!allowedAlgorithms.length) {
+        configData.algo = "";
+        return;
+      }
+
+      if (!allowedAlgorithms.includes(configData.algo)) {
+        configData.algo = allowedAlgorithms[0];
+      }
+    }
+
+    const BUTTON_LABELS = {
+      reload: "Load Configuration",
+      save: "Save Configuration",
+      startMain: "Start Server-Side",
+      runSimulator: "Start Client-Side",
+      stopMain: "Stop Server-Side",
+      toggleRawJson: "Show/Hide Raw JSON Configurations"
+    };
+
+
+    function toggleSettings() {
+      const settingsContent = document.getElementById("settingsContent");
+      const settingsToggle = document.getElementById("settingsToggle");
+      if (!settingsContent || !settingsToggle) return;
+
+      const isHidden = settingsContent.classList.toggle("hidden");
+      settingsToggle.textContent = isHidden ? "▶" : "▼";
+    }
+
+
+    function setServerStatus(status) {
+      if (!serverStatusEl) return;
+      serverStatusEl.textContent = status;
+      serverStatusEl.className = "metric-value " + (
+        status === "Running" ? "status-running" :
+        status === "Stopped" ? "status-stopped" :
+        "status-idle"
+      );
+    }
+
+    function setClientStatus(status) {
+      if (!clientStatusEl) return;
+      clientStatusEl.textContent = status;
+      clientStatusEl.className = "metric-value " + (
+        status === "Waiting" ? "status-waiting" :
+        status === "Received" ? "status-running" :
+        "status-idle"
+      );
+    }
+
+    function setSystemBadge(text) {
+      if (systemStatusBadge) systemStatusBadge.textContent = text;
+    }
+
+    function getCurrentModeLabel() {
+      if (!configData || !configData.type) return "-";
+      const match = TYPE_OPTIONS.find(option => option.value === configData.type);
+      return match ? match.label : configData.type;
+    }
+
+    function getCurrentAlgorithmLabel() {
+      if (!configData || !configData.algo) {
+        return configData && configData.type === "new" ? "Scenario Generation" : "-";
+      }
+      return configData.algo;
+    }
+
+    function refreshActivityMeta(actionLabel = "Waiting") {
+      if (activityTypeEl) activityTypeEl.textContent = actionLabel;
+      if (activityModeEl) activityModeEl.textContent = getCurrentModeLabel();
+      if (activityAlgoEl) activityAlgoEl.textContent = getCurrentAlgorithmLabel();
+    }
+
+    function getTimestampText() {
+      return new Date().toLocaleString();
+    }
+
+    function setStatus(message, kind = "info", actionLabel = "Waiting") {
+      if (!statusBox) return;
+      statusBox.className = `status status-${kind}`;
+      statusBox.textContent = `[${getTimestampText()}] ${message}`;
+      if (rawOutputStatusBox) rawOutputStatusBox.textContent = message;
+      if (activityStatusBadge) {
+        const badgeText = kind === "error" ? "Error" :
+          kind === "warning" ? "In Progress" :
+          kind === "success" ? "Done" : "Info";
+        activityStatusBadge.textContent = badgeText;
+      }
+      refreshActivityMeta(actionLabel);
+    }
+
+    function buildRunMessage() {
+      const mode = configData?.type;
+      const algo = configData?.algo || "selected algorithm";
+      if (mode === "new") {
+        return `Generating a new scenario with the current use-case configuration.`;
+      }
+      if (mode === "fault") {
+        return `Running algorithm ${algo} on the selected fault-tolerance scenario.`;
+      }
+      return `Running algorithm ${algo} on the selected scenario.`;
+    }
+
+    function buildSaveMessage() {
+      const mode = configData?.type;
+      if (mode === "new") return "New scenario configuration saved successfully.";
+      if (configData?.algo) return `Configuration for algorithm ${configData.algo} saved successfully.`;
+      return "Configuration saved successfully.";
+    }
+
+    function applyButtonLabels() {
+      const mapping = {
+        btnReload: BUTTON_LABELS.reload,
+        btnSave: BUTTON_LABELS.save,
+        btnStart: BUTTON_LABELS.startMain,
+        btnRun: BUTTON_LABELS.runSimulator,
+        btnStop: BUTTON_LABELS.stopMain,
+        btnRawJson: BUTTON_LABELS.toggleRawJson
+      };
+
+      Object.entries(mapping).forEach(([id, text]) => {
+        const button = document.getElementById(id);
+        if (button) button.textContent = text;
+      });
+    }
+
+    const UI_SCHEMA = {
+      global: {
+        showAddressSection: true,
+        showDataGeneration: false,
+        showNumOfInstances: false,
+        showComments: false,
+        includeUnlistedFieldsByDefault: false,
+        sectionOrder: {
+          current: ["general", "algorithm", "address"],
+          fault: ["general", "algorithm", "address"],
+          new: ["general", "useCase", "address"]
+        }
+      },
+
+      general: {
+        title: "General Settings",
+        //subtitle: "Main configuration controls.",
+        columns: 3,
+        fields: [
+          { key: "type", label: "Scenario Mode", type: "select", options: TYPE_OPTIONS },
+          { key: "algo", label: "Algorithm", type: "select", options: (cfg) => getFilteredAlgorithms(cfg), showWhen: (cfg) => cfg.type === "current" || cfg.type === "fault" },
+          { key: "scale", label: "Problem Scale Name", type: "text", showWhen: (cfg) => cfg.type === "current" || cfg.type === "fault" || cfg.type === "new", help: "Name of the scale/folder to use or create." },
+          { key: "dataGenration", label: "Generate Data", type: "checkbox", hidden: false, showWhen: () => UI_SCHEMA.global.showDataGeneration },
+          { key: "numOfInstances", label: "Number of Instances", type: "number", hidden: false, showWhen: () => UI_SCHEMA.global.showNumOfInstances },
+          { key: "_comment", label: "Comments", type: "textarea", hidden: true, fullWidth: true }
+        ]
+      },
+
+      algorithms: {
+        GA: {
+          title: "Genetic Algorithm Settings",
+          subtitle: "Edit GA parameters here.",
+          sectionKeys: ["geneticAlgorithm"],
+          sections: {
+            geneticAlgorithm: {
+              title: "GA Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iterations", label: "Iterations", type: "number" },
+                { key: "termination", label: "Termination", type: "number" },
+                { key: "crossoverRate", label: "Crossover Rate", type: "number" },
+                { key: "mutationRate", label: "Mutation Rate", type: "number" },
+                { key: "selectionPressure", label: "Selection Pressure", type: "number" }
+              ]
+            }
+          }
+        },
+        SA: {
+          title: "Simulated Annealing Settings",
+          subtitle: "Edit SA parameters here.",
+          sectionKeys: ["simulatedAnnealing"],
+          sections: {
+            simulatedAnnealing: {
+              title: "SA Parameters",
+              columns: 2,
+              fields: [
+                { key: "temperature", label: "Initial Temperature", type: "number" },
+                { key: "alpha", label: "Cooling Alpha", type: "number" },
+                { key: "updatingRate", label: "Updating Rate", type: "number" },
+                { key: "terminationValue", label: "Termination Value", type: "number" }
+              ]
+            }
+          }
+        },
+        popSA: {
+          title: "Population-Based SA Settings",
+          subtitle: "Edit popSA parameters here.",
+          sectionKeys: ["popSimulatedAnnealing"],
+          sections: {
+            popSimulatedAnnealing: {
+              title: "popSA Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "selectionPressure", label: "Selection Pressure", type: "number" },
+                { key: "temperature", label: "Initial Temperature", type: "number" },
+                { key: "alpha", label: "Cooling Alpha", type: "number" },
+                { key: "updatingRate", label: "Updating Rate", type: "number" },
+                { key: "terminationValue", label: "Termination Value", type: "number" }
+              ]
+            }
+          }
+        },
+        PSO: {
+          title: "Particle Swarm Optimization Settings",
+          subtitle: "Edit PSO parameters here.",
+          sectionKeys: ["particleSwarmOptimization"],
+          sections: {
+            particleSwarmOptimization: {
+              title: "PSO Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iteration", label: "Iterations", type: "number" },
+                { key: "termination", label: "Termination", type: "number" },
+                { key: "w", label: "Inertia Weight (w)", type: "number" },
+                { key: "c1", label: "Cognitive Coefficient (c1)", type: "number" },
+                { key: "c2", label: "Social Coefficient (c2)", type: "number" }
+              ]
+            }
+          }
+        },
+        SCA: {
+          title: "Sine Cosine Algorithm Settings",
+          subtitle: "Edit SCA parameters here.",
+          sectionKeys: ["sineCosineAlgorithm"],
+          sections: {
+            sineCosineAlgorithm: {
+              title: "SCA Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iteration", label: "Iterations", type: "number" },
+                { key: "b", label: "Exploration–Exploitation Control (b)", type: "number" }
+              ]
+            }
+          }
+        },
+        DE: {
+          title: "Differential Evolution Settings",
+          subtitle: "Edit DE parameters here.",
+          sectionKeys: ["differentialEvolution"],
+          sections: {
+            differentialEvolution: {
+              title: "DE Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iteration", label: "Iterations", type: "number" },
+                { key: "termination", label: "Termination", type: "number" },
+                { key: "crossoverRate", label: "Crossover Rate", type: "number" },
+                { key: "F", label: "Mutation Factor (F)", type: "number" }
+              ]
+            }
+          }
+        },
+        GWO: {
+          title: "Grey Wolf Optimizer Settings",
+          subtitle: "Edit GWO parameters here.",
+          sectionKeys: ["greyWolfOptimizer"],
+          sections: {
+            greyWolfOptimizer: {
+              title: "GWO Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iteration", label: "Iterations", type: "number" },
+                { key: "a", label: "Exploration–Exploitation Control (a)", type: "number" },
+                { key: "coefficient_A", label: "Movement Coefficient (A)", type: "number" },
+                { key: "coefficient_C", label: "Randomness Coefficient (C)", type: "number" }
+              ]
+            }
+          }
+        },
+        WOA: {
+          title: "Whale Optimization Algorithm Settings",
+          subtitle: "Edit WOA parameters here.",
+          sectionKeys: ["whaleOptimizationAlgorithm"],
+          sections: {
+            whaleOptimizationAlgorithm: {
+              title: "WOA Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iteration", label: "Iterations", type: "number" },
+                { key: "coefficient_A", label: "Encircling Coefficient (A)", type: "number" },
+                { key: "coefficient_C", label: "Search Coefficient (C)", type: "number" },
+                { key: "a", label: "Exploration–Exploitation Control (a)", type: "number" },
+                { key: "b", label: "Spiral Shape Parameter (b)", type: "number" },
+                { key: "l", label: "Spiral Random Factor (l)", type: "number" }
+              ]
+            }
+          }
+        },
+        FA: {
+          title: "Firefly Algorithm Settings",
+          subtitle: "Edit FA parameters here.",
+          sectionKeys: ["firefly"],
+          sections: {
+            firefly: {
+              title: "FA Parameters",
+              columns: 3,
+              fields: [
+                { key: "populationSize", label: "Population Size", type: "number" },
+                { key: "iteration", label: "Iterations", type: "number" },
+                { key: "alpha", label: "Randomness Strength (α)", type: "number" },
+                { key: "beta", label: "Initial Attractiveness (β)", type: "number" },
+                { key: "landa", label: "Light Absorption Coefficient (γ)", type: "number" }
+              ]
+            }
+          }
+        },
+        FLUDL: {
+          title: "UDL Settings",
+          subtitle: "Edit learning-based method parameters here.",
+          sectionKeys: ["udl_setting"],
+          sections: {
+            udl_setting: {
+              title: "UDL Parameters",
+              columns: 2,
+              fields: [
+                { key: "num_models", label: "Number of Models", type: "number", min: 1, max: 6, step: 1, help: "Allowed values: 1 to 6." },
+                { key: "failure_interval", label: "Failure Interval", type: "number" },
+                { key: "drift", label: "Enable Drift", type: "checkbox" },
+                { key: "updating_method", label: "Updating Method", type: "select", options: ["no", "bp", "es", "ees"] },
+                { key: "comment", label: "Notes", type: "textarea", fullWidth: true, hidden: true }
+              ]
+            }
+          }
+        },
+        rnd: {
+          title: "Random Algorithm",
+          subtitle: "No dedicated parameter section is defined.",
+          sectionKeys: []
+        },
+        NCOGA: {
+          title: "NCOGA",
+          subtitle: "No dedicated parameter section is defined yet.",
+          sectionKeys: []
+        },
+        PSODE: {
+          title: "Hybrid: PSO + DE",
+          subtitle: "This hybrid uses both GA and SA settings.",
+          sectionKeys: ["particleSwarmOptimization", "differentialEvolution"]
+        },
+        PSOGA: {
+          title: "Hybrid: PSO + GA",
+          subtitle: "This hybrid uses both PSO and GA settings.",
+          sectionKeys: ["particleSwarmOptimization", "geneticAlgorithm"]
+        },
+        GAPSO: {
+          title: "Hybrid: GA + PSO",
+          subtitle: "This hybrid uses both GA and PSO settings.",
+          sectionKeys: ["geneticAlgorithm", "particleSwarmOptimization"]
+        },
+        pHybrid : {
+          title: "Hybrid: GA + PSO + WOA + DE",
+          subtitle: "This hybrid uses both GA and PSO settings.",
+          sectionKeys: ["geneticAlgorithm", "particleSwarmOptimization", "whaleOptimizationAlgorithm", "differentialEvolution"]
+        }
+      },
+
+      useCase: {
+        title: "Use Case Configuration",
+        //subtitle: "Shown only when type is new.",
+        blocks: {
+          new: {
+            title: "Size of the New Use Case",
+            columns: 3,
+            fields: [
+              { key: "numberOfUsers", label: "Number of Users", type: "number" },
+              { key: "numberOfHelpers", label: "Number of Helpers", type: "number" },
+              { key: "numberOfAccessPoints", label: "Number of Access Points", type: "number" },
+              { key: "numberOfEdgeNodes", label: "Number of Edge Nodes", type: "number" },
+              { key: "numberOfCloudNodes", label: "Number of Cloud Nodes", type: "number" },
+              { key: "numberOfServiceComponentsPerService", label: "Service Components per Service", type: "number" },
+              { key: "numbeOfServiceComponentsVersions", label: "Service Component Versions", type: "number" }
+            ]
+          },
+          computingNodesConfig: {
+            title: "Infrastructure and Network",
+            columns: 3,
+            includeUnlistedFields: false,
+            fields: [
+              { key: "comment", label: "Tier 1 Notes", type: "textarea", hidden: true, fullWidth: true },
+              { key: "minAPCPUMIPS", label: "Tier-1 Minimum Computational Capacity (MIPS)", type: "number" },
+              { key: "maxAPCPUMIPS", label: "Tier-1 Maximum Computational Capacity (MIPS)", type: "number" },
+              { key: "minAPMemoryMB", label: "Tier-1 Minimum Memory Capacity (MB)", type: "number" },
+              { key: "maxAPMemoryMB", label: "Tier-1 Maximum Memory Capacity (MB)", type: "number" },
+              { key: "minAPDiskGB", label: "Tier-1 Minimum Disk Capacity (GB)", type: "number" },
+              { key: "maxAPDiskGB", label: "Tier-1 Maximum Disk Capacity (GB)", type: "number" },
+              { key: "minAPReliability", label: "Tier-1 Minimum Reliability", type: "number" },
+              { key: "maxAPReliability", label: "Tier-1 Maximum Reliability", type: "number" },
+              //{ key: "APplatform", label: "Tier-1 Platforms (Operating Systems)", type: "list", fullWidth: true },
+
+              { key: "comment2", label: "Tier 2 Notes", type: "textarea", hidden: true, fullWidth: true },
+              { key: "minENCPUMIPS", label: "Tier-2 Minimum Computational Capacity (MIPS)", type: "number" },
+              { key: "maxENCPUMIPS", label: "Tier-2 Maximum Computational Capacity (MIPS)", type: "number" },
+              { key: "minENMemoryMB", label: "Tier-2 Minimum Memory Capacity (MB)", type: "number" },
+              { key: "maxENMemoryMB", label: "Tier-2 Maximum Memory Capacity (MB)", type: "number" },
+              { key: "minENDiskGB", label: "Tier-2 Minimum Disk Capacity (GB)", type: "number" },
+              { key: "maxENDiskGB", label: "Tier-2 Maximum Disk Capacity (GB)", type: "number" },
+              { key: "minENReliability", label: "Tier-2 Minimum Reliability", type: "number" },
+              { key: "maxENReliability", label: "Tier-2 Maximum Reliability", type: "number" },
+              //{ key: "ENplatform", label: "Tier-2 Platforms (Operating Systems)", type: "list", fullWidth: true },
+
+              { key: "comment3", label: "Tier 3 Notes", type: "textarea", hidden: true, fullWidth: true },
+              { key: "minCNCPUMIPS", label: "Tier-3 Minimum Computational Capacity (MIPS)", type: "number" },
+              { key: "maxCNCPUMIPS", label: "Tier-3 Maximum Computational Capacity (MIPS)", type: "number" },
+              { key: "minCNMemoryMB", label: "Tier-3 Minimum Memory Capacity (MB)", type: "number" },
+              { key: "maxCNMemoryMB", label: "Tier-3 Maximum Memory Capacity (MB)", type: "number" },
+              { key: "minCNDiskGB", label: "Tier-3 Minimum Disk Capacity (GB)", type: "number" },
+              { key: "maxCNDiskGB", label: "Tier-3 Maximum Disk Capacity (GB)", type: "number" },
+              { key: "minCNReliability", label: "Tier-3 Minimum Reliability", type: "number" },
+              { key: "maxCNReliability", label: "Tier-3 Maximum Reliability", type: "number" },
+              //{ key: "CNplatform", label: "Cloud Platforms", type: "list", fullWidth: true },
+
+              { key: "comment4", label: "Network Notes", type: "textarea", hidden: true, fullWidth: true },
+              { key: "maxBandwidthInTier1", label: "Maximum Bandwidth in Tier-1 (Mbps)", type: "number" },
+              { key: "minBandwidthInTier1", label: "Minimum Bandwidth in Tier-1 (Mbps)", type: "number" },
+              { key: "maxRttInTier1", label: "Maximum RTT in Tier-1 (s)", type: "number" },
+              { key: "minRttInTier1", label: "Minimum RTT in Tier-1 (s)", type: "number" },
+              { key: "maxBandwidthInTier2", label: "Maximum", type: "number" },
+              { key: "minBandwidthInTier2", label: "Minimum Bandwidth in Tier 2 (Mbps)", type: "number" },
+              { key: "maxRttInTier2", label: "Maximum RTT in Tier-2 (s)", type: "number" },
+              { key: "minRttInTier2", label: "Minimum RTT in Tier-2 (s)", type: "number" },
+              { key: "maxBandwidthInTier3", label: "Maximum Bandwidth in Tier-3 (Mbps)", type: "number" },
+              { key: "minBandwidthInTier3", label: "Minimum Bandwidth in Tier-3 (Mbps)", type: "number" },
+              { key: "maxRttInTier3", label: "Maximum RTT in Tier-3 (s)", type: "number" },
+              { key: "minRttInTier3", label: "Minimum RTT in Tier-3 (s)", type: "number" },
+              { key: "maxBandwidthFromTier1ToTier2", label: "Maximum Bandwidth from Tier-1 to Tier-2 (Mbps)", type: "number" },
+              { key: "minBandwidthFromTier1ToTier2", label: "Minimum Bandwidth from Tier-1 to Tier-2 (Mbps)", type: "number" },
+              { key: "maxRttFromTier1ToTier2", label: "Maximum RTT from Tier-1 to Tier-2 (s)", type: "number" },
+              { key: "minRttFromTier1ToTier2", label: "Minimum RTT from Tier-1 to Tier-2 (s)", type: "number" },
+              { key: "maxBandwidthFromTier1ToTier3", label: "Maximum Bandwidth from Tier-1 to Tier-3 (Mbps)", type: "number" },
+              { key: "minBandwidthFromTier1ToTier3", label: "Minimum Bandwidth from Tier-1 to Tier-3 (Mbps)", type: "number" },
+              { key: "maxRttFromTier1ToTier3", label: "Maximum RTT from Tier-1 to Tier-3 (s)", type: "number" },
+              { key: "minRttFromTier1ToTier3", label: "Minimum RTT from Tier-1 to Tier-3 (s)", type: "number" },
+              { key: "maxBandwidthFromTier2ToTier3", label: "Maximum Bandwidth from Tier-2 to Tier-3 (Mbps)", type: "number" },
+              { key: "minBandwidthFromTier2ToTier3", label: "Minimum Bandwidth from Tier-2 to Tier-3 (Mbps)", type: "number" },
+              { key: "maxRttFromTier2ToTier3", label: "Maximum RTT from Tier-2 to Tier-3 (s)", type: "number" },
+              { key: "minRttFromTier2ToTier3", label: "Minimum RTT from Tier-2 to Tier-3 (s)", type: "number" },
+              { key: "maxBandwidthFromUserToTier1", label: "Maximum Bandwidth from User to Tier-1 (Mbps)", type: "number" },
+              { key: "minBandwidthFromUserToTier1", label: "Minimum Bandwidth from User to Tier-1 (Mbps)", type: "number" },
+              { key: "maxRttFromUserToTier1", label: "Maximum RTT from User to Tier-1 (s)", type: "number" },
+              { key: "minRttFromUserToTier1", label: "Minimum RTT from User to Tier-1 (s)", type: "number" },
+              { key: "maxBandwidthFromUserToTier2", label: "Maximum Bandwidth from User to Tier-2 (Mbps)", type: "number" },
+              { key: "minBandwidthFromUserToTier2", label: "Minimum Bandwidth from User to Tier-2 (Mbps)", type: "number" },
+              { key: "maxRttFromUserToTier2", label: "Maximum RTT from User to Tier-2 (s)", type: "number" },
+              { key: "minRttFromUserToTier2", label: "Minimum RTT from User to Tier-2 (s)", type: "number" },
+              { key: "maxBandwidthFromUserToTier3", label: "Maximum Bandwidth from User to Tier-3 (Mbps)", type: "number" },
+              { key: "minBandwidthFromUserToTier3", label: "Minimum Bandwidth from User to Tier-3 (Mbps)", type: "number" },
+              { key: "maxRttFromUserToTier3", label: "Maximum RTT from User to Tier-3 (s)", type: "number" },
+              { key: "minRttFromUserToTier3", label: "Minimum RTT from User to Tier-3 (s)", type: "number" },
+              { key: "maxBandwidthFromHelperToInfrastructure", label: "Maximum Bandwidth from Helper to Infrastructure (Mbps)", type: "number" },
+              { key: "minBandwidthFromHelperToInfrastructure", label: "Minimum Bandwidth from Helper to Infrastructure (Mbps)", type: "number" },
+              { key: "maxRttFromHelperToInfrastructure", label: "Maximum RTT from Helper to Infrastructure (s)", type: "number" },
+              { key: "minRttFromHelperToInfrastructure", label: "Minimum RTT from Helper to Infrastructure (s)", type: "number" },
+              { key: "maxBandwidthFromUsersToHelpers", label: "Maximum Bandwidth from Users to Helpers (Mbps)", type: "number" },
+              { key: "minBandwidthFromUsersToHelpers", label: "Minimum Bandwidth from Users to Helpers (Mbps)", type: "number" },
+              { key: "maxRttFromHelperUsersToHelpers", label: "Maximum RTT from Users to Helpers (s)", type: "number" },
+              { key: "minRttFromHelperUsersToHelpers", label: "Minimum RTT from Users to Helpers (s)", type: "number" }
+            ]
+          },
+          helpersConfig: {
+            title: "Helpers",
+            columns: 3,
+            includeUnlistedFields: false,
+            fields: [
+              { key: "minCPUMIPS", label: "Tier-Helper Minimum Computational Capacity (MIPS)", type: "number" },
+              { key: "maxCPUMIPS", label: "Tier-Helper Maximum Computational Capacity (MIPS)", type: "number" },
+              { key: "minMemoryMB", label: "Tier-Helper Minimum Memory Capacity (MB)", type: "number" },
+              { key: "maxMemoryMB", label: "Tier-Helper Maximum Memory Capacity (MB)", type: "number" },
+              { key: "minDiskGB", label: "Tier-Helper Minimum Disk Capacity (GB)", type: "number" },
+              { key: "maxDiskGB", label: "Tier-Helper Maximum Disk Capacity (GB)", type: "number" },
+              { key: "minReliability", label: "Tier-Helper Minimum Reliability", type: "number" },
+              { key: "maxReliability", label: "Tier-Helper Maximum Reliability", type: "number" },
+              //{ key: "os", label: "Helper Operating Systems", type: "list", fullWidth: true }
+            ]
+          },
+          usersConfig: {
+            title: "Users",
+            columns: 3,
+            includeUnlistedFields: false,
+            fields: [
+              { key: "minCPUMIPS", label: "Tier-User Minimum Computational Capacity (MIPS)", type: "number" },
+              { key: "maxCPUMIPS", label: "Tier-User Maximum Computational Capacity (MIPS)", type: "number" },
+              { key: "minMemoryMB", label: "Tier-User Minimum Memory Capacity (MB)", type: "number" },
+              { key: "maxMemoryMB", label: "Tier-User Maximum Memory Capacity (MB)", type: "number" },
+              { key: "minDiskGB", label: "Tier-User Minimum Disk Capacity (GB)", type: "number" },
+              { key: "maxDiskGB", label: "Tier-User Maximum Disk Capacity (GB)", type: "number" },
+              { key: "minReliability", label: "Tier-User Minimum Reliability", type: "number" },
+              { key: "maxReliability", label: "Tier-User Maximum Reliability", type: "number" },
+              //{ key: "os", label: "User Operating Systems", type: "list", fullWidth: true }
+            ]
+          },
+          serviceConfig: {
+            title: "Service Parameters",
+            columns: 3,
+            includeUnlistedFields: false,
+            fields: [
+              { key: "comment", label: "Service Notes", type: "textarea", hidden: true, fullWidth: true },
+              { key: "capacityPercentage", label: "Capacity Percentage", type: "number" },
+              { key: "internalProvider", label: "Internal Providers", type: "list", fullWidth: true },
+              { key: "externalProvider", label: "External Providers", type: "list", fullWidth: true },
+              { key: "codecType", label: "Codec Types", type: "list", fullWidth: true },
+              { key: "minReliability", label: "Minimum Service Reliability", type: "number" },
+              { key: "maxReliability", label: "Maximum Service Reliability", type: "number" },
+              { key: "minDataSize", label: "Minimum Data Size", type: "number" },
+              { key: "maxDataSize", label: "Maximum Data Size", type: "number" },
+              { key: "minCPUMIPS", label: "Minimum Service Computational Requirement (MIPS)", type: "number" },
+              { key: "maxCPUMIPS", label: "Maximum Service Computational Requirement (MIPS)", type: "number" }
+            ]
+          }
+        }
+      },
+
+      tuning: {
+        title: "Grid Tuning",
+        subtitle: "Shown only when type is tuning.",
+        algorithmTitles: {
+          GA: "GA Grid Tuning",
+          SA: "SA Grid Tuning",
+          popSA: "popSA Grid Tuning",
+          PSO: "PSO Grid Tuning",
+          SCA: "SCA Grid Tuning",
+          DE: "DE Grid Tuning",
+          GWO: "GWO Grid Tuning",
+          WOA: "WOA Grid Tuning"
+        },
+        sectionSchemas: {
+          GA: {
+            columns: 2,
+            fields: [
+              { key: "populationSizes", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "mutationRates", label: "Mutation Rates", type: "list", fullWidth: true },
+              { key: "crossoverRates", label: "Crossover Rates", type: "list", fullWidth: true },
+              { key: "tournamentSelectionSize", label: "Tournament Selection Sizes", type: "list", fullWidth: true },
+              { key: "iteration", label: "Iteration", type: "number" }
+            ]
+          },
+          SA: {
+            columns: 2,
+            fields: [
+              { key: "termination", label: "Termination Values", type: "list", fullWidth: true },
+              { key: "temperature", label: "Temperatures", type: "list", fullWidth: true },
+              { key: "alpha", label: "Alpha Values", type: "list", fullWidth: true },
+              { key: "rate", label: "Updating Rates", type: "list", fullWidth: true }
+            ]
+          },
+          popSA: {
+            columns: 2,
+            fields: [
+              { key: "termination", label: "Termination Values", type: "list", fullWidth: true },
+              { key: "temperature", label: "Temperatures", type: "list", fullWidth: true },
+              { key: "alpha", label: "Alpha Values", type: "list", fullWidth: true },
+              { key: "rate", label: "Updating Rates", type: "list", fullWidth: true },
+              { key: "populationSize", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "selectionSize", label: "Selection Sizes", type: "list", fullWidth: true }
+            ]
+          },
+          PSO: {
+            columns: 2,
+            fields: [
+              { key: "populationSize", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "w", label: "w Values", type: "list", fullWidth: true },
+              { key: "c1", label: "c1 Values", type: "list", fullWidth: true },
+              { key: "c2", label: "c2 Values", type: "list", fullWidth: true },
+              { key: "iteration", label: "Iteration", type: "number" }
+            ]
+          },
+          SCA: {
+            columns: 2,
+            fields: [
+              { key: "populationSize", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "b", label: "b Values", type: "list", fullWidth: true },
+              { key: "iteration", label: "Iteration", type: "number" }
+            ]
+          },
+          DE: {
+            columns: 2,
+            fields: [
+              { key: "populationSize", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "crossoverRate", label: "Crossover Rates", type: "list", fullWidth: true },
+              { key: "F", label: "F Values", type: "list", fullWidth: true },
+              { key: "iteration", label: "Iteration", type: "number" }
+            ]
+          },
+          GWO: {
+            columns: 2,
+            fields: [
+              { key: "populationSize", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "a", label: "a Values", type: "list", fullWidth: true },
+              { key: "coefficient_A", label: "Coefficient A Values", type: "list", fullWidth: true },
+              { key: "coefficient_C", label: "Coefficient C Values", type: "list", fullWidth: true },
+              { key: "iteration", label: "Iteration", type: "number" }
+            ]
+          },
+          WOA: {
+            columns: 2,
+            fields: [
+              { key: "populationSize", label: "Population Sizes", type: "list", fullWidth: true },
+              { key: "a", label: "a Values", type: "list", fullWidth: true },
+              { key: "b", label: "b Values", type: "list", fullWidth: true },
+              { key: "l", label: "l Values", type: "list", fullWidth: true },
+              { key: "coefficient_A", label: "Coefficient A Values", type: "list", fullWidth: true },
+              { key: "coefficient_C", label: "Coefficient C Values", type: "list", fullWidth: true },
+              { key: "iteration", label: "Iteration", type: "number" }
+            ]
+          }
+        }
+      },
+
+      address: {
+        title: "Server Address Settings",
+        subtitle: "",
+        columns: 2,
+        fields: [
+          { key: "ip", label: "IP / Host", type: "text" },
+          { key: "port", label: "Port", type: "text" }
+        ]
+      }
+    };
+
+
+    function formatMetric(value, digits = 4) {
+      if (value === null || value === undefined || value === "") return "-";
+      const num = Number(value);
+      if (Number.isNaN(num)) return String(value);
+      return num.toFixed(digits);
+    }
+
+    function formatRuntime(ms) {
+      const num = Number(ms);
+      if (Number.isNaN(num)) return "-";
+      if (num < 1000) return `${num.toFixed(2)} ms`;
+      return `${(num / 1000).toFixed(2)} s`;
+    }
+
+    function extractBlock(raw, key) {
+      const startRegex = new RegExp(`${key}\\s*:\\s*\\{`);
+      const match = startRegex.exec(raw);
+      if (!match) return "";
+      let i = match.index + match[0].length - 1;
+      let depth = 0;
+      let start = i;
+      for (; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === "{") depth++;
+        if (ch === "}") {
+          depth--;
+          if (depth === 0) {
+            return raw.slice(start, i + 1);
+          }
+        }
+      }
+      return "";
+    }
+
+    function extractArray(raw, key) {
+      const startRegex = new RegExp(`${key}\\s*:\\s*\\[`);
+      const match = startRegex.exec(raw);
+      if (!match) return "";
+      let i = match.index + match[0].length - 1;
+      let depth = 0;
+      let start = i;
+      for (; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === "[") depth++;
+        if (ch === "]") {
+          depth--;
+          if (depth === 0) {
+            return raw.slice(start, i + 1);
+          }
+        }
+      }
+      return "";
+    }
+
+    function parseNamedNumericBlock(rawBlock) {
+      const data = {};
+      if (!rawBlock) return data;
+      const regex = /(service\d+)\s*:\s*([0-9.]+)/g;
+      let match;
+      while ((match = regex.exec(rawBlock)) !== null) {
+        data[match[1]] = Number(match[2]);
+      }
+      return data;
+    }
+
+    function parseFinalSolution(rawBlock) {
+      const items = [];
+      if (!rawBlock) return { items, truncatedMore: 0 };
+      const regex = /\{\s*serviceID:\s*(\d+),\s*componentID:\s*(\d+),\s*versionID:\s*(\d+),\s*nodeID:\s*(\d+)\s*\}/g;
+      let match;
+      while ((match = regex.exec(rawBlock)) !== null) {
+        items.push({
+          serviceID: Number(match[1]),
+          componentID: Number(match[2]),
+          versionID: Number(match[3]),
+          nodeID: Number(match[4])
+        });
+      }
+      const moreMatch = /\.\.\.\s*(\d+)\s+more items/.exec(rawBlock);
+      return { items, truncatedMore: moreMatch ? Number(moreMatch[1]) : 0 };
+    }
+
+    function parseSimulatorOutput(raw) {
+      if (!raw || typeof raw !== "string") return null;
+
+      const getString = (pattern) => {
+        const m = pattern.exec(raw);
+        return m ? m[1] : null;
+      };
+      const getNumber = (pattern) => {
+        const m = pattern.exec(raw);
+        return m ? Number(m[1]) : null;
+      };
+
+      const responseBlock = extractBlock(raw, "responseTimePerService");
+      const resTimeBlock = extractBlock(responseBlock, "resTimePerService");
+      const platRelBlock = extractBlock(responseBlock, "platReliability");
+      const servRelBlock = extractBlock(responseBlock, "servReliability");
+      const finalSolutionBlock = extractArray(raw, "finalSolution");
+      const finalSolution = parseFinalSolution(finalSolutionBlock);
+
+      return {
+        algorithm: getString(/algorithm\s*:\s*'([^']+)'/),
+        totalResponseTime: getNumber(/totalResponseTime\s*:\s*([0-9.]+)/),
+        aveResponseTime: getNumber(/aveResponseTime\s*:\s*([0-9.]+)/),
+        platformReliability: getNumber(/platformReliability\s*:\s*([0-9.]+)/),
+        serviceReliability: getNumber(/serviceReliability\s*:\s*([0-9.]+)/),
+        infrastructureMemoryEntropy: getNumber(/infrastructureMemoryEntropy\s*:\s*([0-9.]+)/),
+        infrastructureCPUEntropy: getNumber(/infrastructureCPUEntropy\s*:\s*([0-9.]+)/),
+        algorithmRuntime: getNumber(/algorithmRuntime\s*:\s*([0-9.]+)/),
+        totalComponentsTier1: getNumber(/totalComponentsTier1\s*:\s*([0-9.]+)/),
+        totalComponentsTier2: getNumber(/totalComponentsTier2\s*:\s*([0-9.]+)/),
+        totalComponentsTier3: getNumber(/totalComponentsTier3\s*:\s*([0-9.]+)/),
+        totalComponentsTierUser: getNumber(/totalComponentsTierUser\s*:\s*([0-9.]+)/),
+        totalComponentsTierHelper: getNumber(/totalComponentsTierHelper\s*:\s*([0-9.]+)/),
+        perService: {
+          responseTime: parseNamedNumericBlock(resTimeBlock),
+          platformReliability: parseNamedNumericBlock(platRelBlock),
+          serviceReliability: parseNamedNumericBlock(servRelBlock)
+        },
+        finalSolution
+      };
+    }
+
+    function createMetricCard(label, value, isRuntime = false) {
+      const card = document.createElement("div");
+      card.className = "metric-card";
+      const l = document.createElement("div");
+      l.className = "metric-label";
+      l.textContent = label;
+      const v = document.createElement("div");
+      v.className = "metric-value";
+      v.textContent = isRuntime ? formatRuntime(value) : formatMetric(value);
+      card.appendChild(l);
+      card.appendChild(v);
+      return card;
+    }
+
+    function createTable(headers, rows) {
+      const wrap = document.createElement("div");
+      wrap.className = "results-table-wrap";
+      const table = document.createElement("table");
+      table.className = "results-table";
+
+      const thead = document.createElement("thead");
+      const htr = document.createElement("tr");
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      rows.forEach(row => {
+        const tr = document.createElement("tr");
+        row.forEach(cell => {
+          const td = document.createElement("td");
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      return wrap;
+    }
+
+    function createResultsSection(title, subtitle) {
+      const block = document.createElement("div");
+      block.className = "section-block";
+      const h = document.createElement("h3");
+      h.textContent = title;
+      block.appendChild(h);
+      if (subtitle) {
+        const s = document.createElement("div");
+        s.className = "section-subtitle";
+        s.textContent = subtitle;
+        block.appendChild(s);
+      }
+      return block;
+    }
+
+    function getToggleValue(id) {
+      const el = document.getElementById(id);
+      return !!(el && el.checked);
+    }
+
+    function getFilteredServiceNames(parsed) {
+      const names = Object.keys(parsed?.perService?.responseTime || {});
+      const query = (serviceSearchInput?.value || "").trim().toLowerCase();
+      const filtered = query ? names.filter(name => name.toLowerCase().includes(query)) : names;
+      filtered.sort((a, b) => {
+        const na = Number(a.replace("service", ""));
+        const nb = Number(b.replace("service", ""));
+        return na - nb;
+      });
+      const selected = serviceLimitSelect?.value || "20";
+      if (selected === "all") return filtered;
+      const limit = Number(selected);
+      return filtered.slice(0, limit);
+    }
+
+    function isFludlSelected() {
+      return String(configData?.algo || "").toUpperCase() === "FLUDL";
+    }
+
+    function isFaultToleranceMode() {
+      if (configData?.type === "fault") return true;
+
+      const directCandidates = [
+        configData?.scenarioMode,
+        configData?.mode,
+        configData?.useCase?.scenarioMode,
+        configData?.useCase?.mode,
+        configData?.scenario_mode
+      ].filter(value => value !== undefined && value !== null);
+
+      return directCandidates.some(value => {
+        const normalized = String(value).trim().toLowerCase().replace(/[\s-]+/g, "_");
+        return normalized === "fault_tolerance" || normalized === "faulttolerance";
+      });
+    }
+
+    function shouldHideResultsDashboard() {
+      return configData?.type === "new" || isFludlSelected();
+    }
+
+    function updateResultsDashboardVisibility() {
+      if (!resultsDashboardCard) return;
+      resultsDashboardCard.classList.toggle("hidden", shouldHideResultsDashboard());
+    }
+
+    function renderResultsDashboard(parsed = latestParsedResults) {
+      updateResultsDashboardVisibility();
+      resultsContent.innerHTML = "";
+
+      if (shouldHideResultsDashboard()) {
+        if (configData?.type === "new") {
+          resultsBadge.textContent = "Hidden for new scenario";
+          resultsSummary.textContent = "Results Dashboard is hidden when creating a new scenario.";
+        } else {
+          resultsBadge.textContent = "Hidden for FLUDL";
+          resultsSummary.textContent = "Results Dashboard is hidden when FLUDL is selected.";
+        }
+        rawOutputBlock.classList.add("hidden");
+        return;
+      }
+
+      if (!parsed) {
+        resultsBadge.textContent = "No parsed results";
+        resultsSummary.textContent = "Run the simulator to see organised results here.";
+        rawOutputBlock.classList.toggle("hidden", !getToggleValue("toggleRawOutput"));
+        return;
+      }
+
+      latestParsedResults = parsed;
+      resultsBadge.textContent = parsed.algorithm ? `${parsed.algorithm} results parsed` : "Results parsed";
+      resultsSummary.innerHTML = `
+        <strong>Algorithm:</strong> <span class="pill">${parsed.algorithm || "-"}</span>
+        &nbsp;&nbsp; <strong>Average response time:</strong> ${formatMetric(parsed.aveResponseTime)}
+        &nbsp;&nbsp; <strong>Platform reliability:</strong> ${formatMetric(parsed.platformReliability)}
+        &nbsp;&nbsp; <strong>Service reliability:</strong> ${formatMetric(parsed.serviceReliability)}
+        &nbsp;&nbsp; <strong>Runtime:</strong> ${formatRuntime(parsed.algorithmRuntime)}
+      `;
+
+      if (getToggleValue("toggleOverview")) {
+        const section = createResultsSection("Overview", "Main output metrics including reliability.");
+        const grid = document.createElement("div");
+        grid.className = "metric-grid";
+        grid.appendChild(createMetricCard("Algorithm", parsed.algorithm || "-", false));
+        grid.appendChild(createMetricCard("Total Response Time", parsed.totalResponseTime));
+        grid.appendChild(createMetricCard("Average Response Time", parsed.aveResponseTime));
+        grid.appendChild(createMetricCard("Platform Reliability", parsed.platformReliability));
+        grid.appendChild(createMetricCard("Service Reliability", parsed.serviceReliability));
+        grid.appendChild(createMetricCard("Runtime", parsed.algorithmRuntime, true));
+        section.appendChild(grid);
+        resultsContent.appendChild(section);
+      }
+
+      if (getToggleValue("toggleInfrastructure")) {
+        const section = createResultsSection("Infrastructure", "Entropy-related infrastructure information.");
+        const grid = document.createElement("div");
+        grid.className = "metric-grid";
+        grid.appendChild(createMetricCard("CPU Entropy", parsed.infrastructureCPUEntropy));
+        grid.appendChild(createMetricCard("Memory Entropy", parsed.infrastructureMemoryEntropy));
+        section.appendChild(grid);
+        resultsContent.appendChild(section);
+      }
+
+      if (getToggleValue("toggleTiers")) {
+        const section = createResultsSection("Tier Distribution", "Fraction of components placed in each tier.");
+        const grid = document.createElement("div");
+        grid.className = "metric-grid";
+        grid.appendChild(createMetricCard("Tier 1", parsed.totalComponentsTier1));
+        grid.appendChild(createMetricCard("Tier 2", parsed.totalComponentsTier2));
+        grid.appendChild(createMetricCard("Tier 3", parsed.totalComponentsTier3));
+        grid.appendChild(createMetricCard("User Tier", parsed.totalComponentsTierUser));
+        grid.appendChild(createMetricCard("Helper Tier", parsed.totalComponentsTierHelper));
+        section.appendChild(grid);
+        resultsContent.appendChild(section);
+      }
+
+      if (getToggleValue("togglePerService")) {
+        const section = createResultsSection("Per-Service Metrics", "Filtered service-level response time and reliability.");
+        const names = getFilteredServiceNames(parsed);
+        const rows = names.map(name => [
+          name,
+          formatMetric(parsed.perService.responseTime[name]),
+          formatMetric(parsed.perService.platformReliability[name]),
+          formatMetric(parsed.perService.serviceReliability[name])
+        ]);
+        section.appendChild(createTable(
+          ["Service", "Response Time", "Platform Reliability", "Service Reliability"],
+          rows
+        ));
+        resultsContent.appendChild(section);
+      }
+
+      if (getToggleValue("toggleFinalSolution")) {
+        const section = createResultsSection(
+          "Final Solution",
+          `Showing parsed solution rows. Parsed rows: ${parsed.finalSolution.items.length}${parsed.finalSolution.truncatedMore ? `, plus ${parsed.finalSolution.truncatedMore} more items in truncated output` : ""}.`
+        );
+        const rows = parsed.finalSolution.items.slice(0, 100).map(item => [
+          item.serviceID,
+          item.componentID,
+          item.versionID,
+          item.nodeID
+        ]);
+        section.appendChild(createTable(["Service ID", "Component ID", "Version ID", "Node ID"], rows));
+        resultsContent.appendChild(section);
+      }
+
+      rawOutputBlock.classList.toggle("hidden", !getToggleValue("toggleRawOutput"));
+    }
+
+    function attachResultsControls() {
+      ["toggleOverview","toggleInfrastructure","toggleTiers","togglePerService","toggleFinalSolution","toggleRawOutput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("change", () => renderResultsDashboard());
+      });
+      if (serviceSearchInput) serviceSearchInput.addEventListener("input", () => renderResultsDashboard());
+      if (serviceLimitSelect) serviceLimitSelect.addEventListener("change", () => renderResultsDashboard());
+    }
+
+    function updateResultsOutput(rawText) {
+      latestSimulatorOutput = rawText || "";
+      const isFaultToleranceFludl = isFaultToleranceMode() && isFludlSelected();
+      const completedMessage = isFaultToleranceFludl
+        ? "The results have been saved in a CSV file."
+        : (configData?.type === "new"
+          ? "New scenario generation finished successfully."
+          : `Algorithm ${configData?.algo || "execution"} finished successfully.`);
+
+      setStatus(
+        completedMessage,
+        "success",
+        configData?.type === "new" ? "Scenario Generated" : "Algorithm Finished"
+      );
+
+      if (rawOutputStatusBox) rawOutputStatusBox.textContent = latestSimulatorOutput || "No simulator output.";
+      latestParsedResults = parseSimulatorOutput(latestSimulatorOutput);
+      setClientStatus("Received");
+      setSystemBadge("Response Received");
+      renderResultsDashboard(latestParsedResults);
+    }
+
+
+    function setLogs(message) {
+      logsBox.textContent = message || "No logs yet.";
+      logsBox.scrollTop = logsBox.scrollHeight;
+    }
+
+    function parseBooleanLike(value) {
+      if (value === true || value === false) return value;
+      if (typeof value === "string") {
+        if (value.toLowerCase() === "true") return true;
+        if (value.toLowerCase() === "false") return false;
+      }
+      return Boolean(value);
+    }
+
+    function getByPath(obj, path) {
+      return path.reduce((acc, key) => (acc ? acc[key] : undefined), obj);
+    }
+
+    function setByPath(obj, path, value) {
+      let current = obj;
+      for (let i = 0; i < path.length - 1; i++) {
+        const key = path[i];
+        if (typeof current[key] !== "object" || current[key] === null) current[key] = {};
+        current = current[key];
+      }
+      current[path[path.length - 1]] = value;
+    }
+
+    function inferFieldType(value, fieldSchema = {}) {
+      if (fieldSchema.type) return fieldSchema.type;
+      if (Array.isArray(value)) return "list";
+      if (typeof value === "boolean") return "checkbox";
+      if (typeof value === "number") return "number";
+      return "text";
+    }
+
+    function parseFieldValue(rawValue, currentValue, fieldSchema = {}) {
+      const type = inferFieldType(currentValue, fieldSchema);
+
+      if (type === "checkbox") return !!rawValue;
+      if (type === "number") {
+        if (rawValue === "") return currentValue;
+        const num = Number(rawValue);
+        if (Number.isNaN(num)) return currentValue;
+
+        let parsedNumber = num;
+        if (typeof fieldSchema.min === "number") parsedNumber = Math.max(fieldSchema.min, parsedNumber);
+        if (typeof fieldSchema.max === "number") parsedNumber = Math.min(fieldSchema.max, parsedNumber);
+        if (fieldSchema.step === 1) parsedNumber = Math.round(parsedNumber);
+        return parsedNumber;
+      }
+      if (type === "list") {
+        try {
+          const parsed = JSON.parse(rawValue);
+          return Array.isArray(parsed) ? parsed : currentValue;
+        } catch {
+          return currentValue;
+        }
+      }
+      return rawValue;
+    }
+
+    function prettyLabel(key) {
+      return key
+        .replace(/_/g, " ")
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/^./, c => c.toUpperCase());
+    }
+
+    function shouldShowField(fieldSchema, rootConfig, sectionData) {
+      if (fieldSchema.hidden) return false;
+      if (typeof fieldSchema.showWhen === "function") {
+        return !!fieldSchema.showWhen(rootConfig, sectionData);
+      }
+      return true;
+    }
+
+    function createField(path, key, value, fieldSchema = {}, rootConfig) {
+      if (!shouldShowField(fieldSchema, rootConfig, getByPath(rootConfig, path.slice(0, -1)))) return null;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "field" + (fieldSchema.fullWidth ? " full-span" : "");
+
+      const label = document.createElement("label");
+      label.textContent = fieldSchema.label || prettyLabel(key);
+      wrapper.appendChild(label);
+
+      const fieldType = inferFieldType(value, fieldSchema);
+      let input;
+
+      if (fieldType === "select") {
+        input = document.createElement("select");
+        const options = typeof fieldSchema.options === "function"
+          ? fieldSchema.options(rootConfig)
+          : (fieldSchema.options || []);
+        options.forEach(opt => {
+          const option = document.createElement("option");
+          if (typeof opt === "object" && opt !== null) {
+            option.value = opt.value;
+            option.textContent = opt.label;
+            option.selected = String(opt.value) === String(value);
+          } else {
+            option.value = opt;
+            option.textContent = opt;
+            option.selected = String(opt) === String(value);
+          }
+          input.appendChild(option);
+        });
+      } else if (fieldType === "checkbox") {
+        wrapper.innerHTML = "";
+        const row = document.createElement("div");
+        row.className = "checkbox-row";
+        input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = parseBooleanLike(value);
+        const checkboxLabel = document.createElement("label");
+        checkboxLabel.textContent = fieldSchema.label || prettyLabel(key);
+        row.appendChild(input);
+        row.appendChild(checkboxLabel);
+        wrapper.appendChild(row);
+      } else if (fieldType === "textarea") {
+        input = document.createElement("textarea");
+        input.value = Array.isArray(value) ? JSON.stringify(value, null, 2) : (value ?? "");
+      } else if (fieldType === "list") {
+        input = document.createElement("textarea");
+        input.value = JSON.stringify(value ?? [], null, 2);
+      } else {
+        input = document.createElement("input");
+        input.type = fieldType === "number" ? "number" : "text";
+        input.step = fieldType === "number" ? (fieldSchema.step ?? "any") : "";
+        if (fieldType === "number") {
+          if (typeof fieldSchema.min === "number") input.min = fieldSchema.min;
+          if (typeof fieldSchema.max === "number") input.max = fieldSchema.max;
+        }
+        input.value = value ?? "";
+      }
+
+      input.addEventListener("input", () => {
+        const currentValue = getByPath(configData, path);
+        const newValue = fieldType === "checkbox"
+          ? input.checked
+          : parseFieldValue(input.value, currentValue, fieldSchema);
+        setByPath(configData, path, newValue);
+        if (fieldType === "number" && String(newValue) !== String(input.value) && input.value !== "") {
+          input.value = newValue;
+        }
+        syncRawJson();
+
+        if (key === "type") {
+          normalizeAlgorithmSelection();
+          syncRawJson();
+          renderForm();
+        } else if (key === "algo") {
+          renderForm();
+        } else if (key === "num_models") {
+          updateResultsDashboardVisibility();
+        }
+      });
+
+      wrapper.appendChild(input);
+
+      if (fieldSchema.help) {
+        const help = document.createElement("div");
+        help.className = "help";
+        help.textContent = fieldSchema.help;
+        wrapper.appendChild(help);
+      }
+
+      return wrapper;
+    }
+
+    function renderSectionBlock(title, subtitle, gridColumns = 2) {
+      const block = document.createElement("div");
+      block.className = "section-block";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      block.appendChild(heading);
+      if (subtitle) {
+        const sub = document.createElement("div");
+        sub.className = "section-subtitle";
+        sub.textContent = subtitle;
+        block.appendChild(sub);
+      }
+      const grid = document.createElement("div");
+      grid.className = gridColumns === 3 ? "grid-3" : "grid";
+      block.appendChild(grid);
+      return { block, grid };
+    }
+
+    function renderFieldsFromSchema(sectionData, path, sectionSchema, rootConfig) {
+      const { block, grid } = renderSectionBlock(
+        sectionSchema.title || prettyLabel(path[path.length - 1] || "section"),
+        sectionSchema.subtitle,
+        sectionSchema.columns || 2
+      );
+
+      const listedKeys = new Set();
+      (sectionSchema.fields || []).forEach(fieldSchema => {
+        listedKeys.add(fieldSchema.key);
+        const field = createField([...path, fieldSchema.key], fieldSchema.key, sectionData?.[fieldSchema.key], fieldSchema, rootConfig);
+        if (field) grid.appendChild(field);
+      });
+
+      const includeUnlisted = sectionSchema.includeUnlistedFields ?? UI_SCHEMA.global.includeUnlistedFieldsByDefault;
+      if (includeUnlisted && sectionData && typeof sectionData === "object") {
+        Object.keys(sectionData).forEach(key => {
+          if (listedKeys.has(key)) return;
+          if (key.startsWith("comment") && UI_SCHEMA.global.showComments === false) return;
+          const field = createField([...path, key], key, sectionData[key], {}, rootConfig);
+          if (field) grid.appendChild(field);
+        });
+      }
+
+      return block;
+    }
+
+    function renderGeneralSection() {
+      const schema = UI_SCHEMA.general;
+      const data = configData;
+      return renderFieldsFromSchema(data, [], schema, configData);
+    }
+
+    function getAlgorithmSectionSchema(sectionKey) {
+      for (const algoName of Object.keys(UI_SCHEMA.algorithms)) {
+        const algoSchema = UI_SCHEMA.algorithms[algoName];
+        if (algoSchema.sections && algoSchema.sections[sectionKey]) return algoSchema.sections[sectionKey];
+      }
+      return null;
+    }
+
+    function renderAlgorithmSections() {
+      const algo = configData.algo;
+      const algoSchema = UI_SCHEMA.algorithms[algo];
+      const wrapper = document.createElement("div");
+
+      if (!algo) {
+        const note = document.createElement("div");
+        note.className = "soft-card";
+        note.textContent = "Select an algorithm to see its configuration.";
+        wrapper.appendChild(note);
+        return wrapper;
+      }
+
+      if (!algoSchema) {
+        const note = document.createElement("div");
+        note.className = "soft-card";
+        note.textContent = `No UI schema is defined for ${algo}.`;
+        wrapper.appendChild(note);
+        return wrapper;
+      }
+
+      const sectionKeys = algoSchema.sectionKeys || [];
+      let renderedCount = 0;
+
+      sectionKeys.forEach(sectionKey => {
+        if (!configData[sectionKey]) return;
+        const sectionSchema = algoSchema?.sections?.[sectionKey] || getAlgorithmSectionSchema(sectionKey) || {
+          title: prettyLabel(sectionKey),
+          columns: 2,
+          fields: [],
+          includeUnlistedFields: true
+        };
+        const block = renderFieldsFromSchema(configData[sectionKey], [sectionKey], sectionSchema, configData);
+        if (block) {
+          wrapper.appendChild(block);
+          renderedCount += 1;
+        }
+      });
+
+      if (renderedCount === 0) {
+        const note = document.createElement("div");
+        note.className = "soft-card";
+        note.textContent = algoSchema.subtitle || "No dedicated configuration block is defined for this algorithm yet.";
+        wrapper.appendChild(note);
+      }
+
+      return wrapper;
+    }
+
+    function renderUseCaseSection() {
+      const wrapper = document.createElement("div");
+      const top = renderSectionBlock(UI_SCHEMA.useCase.title, UI_SCHEMA.useCase.subtitle, 2);
+      //top.grid.innerHTML = `<div class="help full-span">This section is shown because type is <strong>new</strong>.</div>`;
+      wrapper.appendChild(top.block);
+
+      const blocks = UI_SCHEMA.useCase.blocks;
+      Object.keys(blocks).forEach(blockKey => {
+        if (!configData.useCase || !configData.useCase[blockKey]) return;
+        wrapper.appendChild(renderFieldsFromSchema(configData.useCase[blockKey], ["useCase", blockKey], blocks[blockKey], configData));
+      });
+      return wrapper;
+    }
+
+    function renderTuningSection() {
+      const algo = configData.algo;
+      const tuningData = configData.gridTuning?.[algo];
+      const schema = UI_SCHEMA.tuning.sectionSchemas[algo];
+      const wrapper = document.createElement("div");
+
+      const top = renderSectionBlock(UI_SCHEMA.tuning.title, UI_SCHEMA.tuning.subtitle, 2);
+      top.grid.innerHTML = `<div class="help full-span">Selected tuning algorithm: <strong>${algo || "not selected"}</strong></div>`;
+      wrapper.appendChild(top.block);
+
+      if (!tuningData) {
+        const note = document.createElement("div");
+        note.className = "soft-card";
+        note.textContent = `No gridTuning block exists for ${algo}. You can add it in configurations.json and define its UI in UI_SCHEMA.tuning.sectionSchemas.`;
+        wrapper.appendChild(note);
+        return wrapper;
+      }
+
+      const sectionSchema = {
+        title: UI_SCHEMA.tuning.algorithmTitles[algo] || `${algo} Grid Tuning`,
+        columns: schema?.columns || 2,
+        fields: schema?.fields || [],
+        includeUnlistedFields: true
+      };
+      wrapper.appendChild(renderFieldsFromSchema(tuningData, ["gridTuning", algo], sectionSchema, configData));
+      return wrapper;
+    }
+
+    function renderAddressSection() {
+      if (!UI_SCHEMA.global.showAddressSection || !configData.address) return null;
+      return renderFieldsFromSchema(configData.address, ["address"], UI_SCHEMA.address, configData);
+    }
+
+    function renderForm() {
+      if (!configData) return;
+      normalizeAlgorithmSelection();
+      formRoot.innerHTML = "";
+      //modeBadge.textContent = `Mode: ${configData.type || "unknown"}`;
+
+      const order = UI_SCHEMA.global.sectionOrder[configData.type] || [];
+      order.forEach(sectionName => {
+        if (sectionName === "general") formRoot.appendChild(renderGeneralSection());
+        if (sectionName === "algorithm" && (configData.type === "current" || configData.type === "fault")) formRoot.appendChild(renderAlgorithmSections());
+        if (sectionName === "useCase" && configData.type === "new") formRoot.appendChild(renderUseCaseSection());
+        if (sectionName === "tuning" && configData.type === "tuning") formRoot.appendChild(renderTuningSection());
+        if (sectionName === "address") {
+          const addressSection = renderAddressSection();
+          if (addressSection) formRoot.appendChild(addressSection);
+        }
+      });
+
+      if (configSummary) {
+        configSummary.innerHTML = `
+          <strong>Current selection</strong><br>
+          Mode: <span class="mono">${getCurrentModeLabel()}</span><br>
+          Algorithm: <span class="mono">${configData.algo || "-"}</span><br>
+          Scale: <span class="mono">${configData.scale ?? "-"}</span><br><br>
+        `;
+      }
+
+      updateResultsDashboardVisibility();
+    }
+
+    function syncRawJson() {
+      configBox.value = JSON.stringify(configData, null, 2);
+    }
+
+    function formatJSON() {
+      try {
+        configData = JSON.parse(configBox.value);
+        syncRawJson();
+        renderForm();
+        refreshActivityMeta("Configuration Updated");
+        setStatus("JSON formatted successfully.", "success", "Configuration Updated");
+      } catch (error) {
+        setStatus("Invalid JSON: " + error.message, "error", "JSON Error");
+      }
+    }
+
+    function toggleRawJson() {
+      rawJsonCard.classList.toggle("hidden");
+    }
+
+    async function reloadConfig() {
+      try {
+        setStatus("Loading configuration...", "info", "Loading Configuration");
+        const response = await fetch("/config");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Failed to load configuration.");
+        configData = data;
+        syncRawJson();
+        renderForm();
+        refreshActivityMeta("Configuration Loaded");
+        setStatus("Configuration loaded successfully.", "success", "Configuration Loaded");
+      } catch (error) {
+        setStatus("Failed to load configuration: " + error.message, "error", "Load Failed");
+      }
+    }
+
+    async function saveConfig() {
+      let result = null;
+
+      try {
+        configData = JSON.parse(configBox.value);
+      } catch (error) {
+        setStatus("Invalid JSON: " + error.message, "error", "Save Failed");
+        return;
+      }
+
+      try {
+        setStatus("Saving configuration...", "warning", "Saving Configuration");
+        const response = await fetch("/save-config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(configData)
+        });
+        result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Save failed.");
+      } catch (error) {
+        setStatus("Save failed: " + error.message, "error", "Save Failed");
+        return;
+      }
+
+      try {
+        syncRawJson();
+        renderForm();
+        refreshActivityMeta("Configuration Saved");
+        const saveMessage = result?.message || buildSaveMessage();
+        setStatus(saveMessage, "success", "Configuration Saved");
+      } catch (error) {
+        const saveMessage = result?.message || buildSaveMessage();
+        setStatus(saveMessage + " (saved, but UI refresh failed: " + error.message + ")", "warning", "Saved with UI Warning");
+      }
+    }
+
+    async function startMainExecution() {
+      try {
+        setStatus("Starting server-side process...", "warning", "Starting Server");
+        const response = await fetch("/start-main", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not start main-execution.js");
+        setServerStatus("Running");
+        setSystemBadge("Server Running");
+        setStatus(result.message || "Server-side process started.", "success", "Server Started");
+      } catch (error) {
+        setServerStatus("Stopped");
+        setSystemBadge("Server Start Failed");
+        setStatus("Start failed: " + error.message, "error", "Server Start Failed");
+      }
+    }
+
+    async function runPlatformSimulator() {
+      try {
+        setClientStatus("Waiting");
+        setSystemBadge("Client Waiting for Server");
+        setStatus(buildRunMessage(), "warning", configData?.type === "new" ? "Generating Scenario" : "Running Algorithm");
+        const response = await fetch("/run-simulator", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not run platform-simulator.js");
+
+        let msg = result.stdout || "";
+        if (!msg) {
+          msg = result.message || "platform-simulator.js finished.";
+        } else if (result.stderr) {
+          msg += "\n\nSTDERR:\n" + result.stderr;
+        }
+
+        updateResultsOutput(msg);
+      } catch (error) {
+        setClientStatus("Idle");
+        setSystemBadge("Client Request Failed");
+        setStatus("Run failed: " + error.message, "error", configData?.type === "new" ? "Generation Failed" : "Run Failed");
+      }
+    }
+
+    async function stopMainExecution() {
+      try {
+        setStatus("Stopping server-side process...", "warning", "Stopping Server");
+        const response = await fetch("/stop-main", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not stop main-execution.js");
+        setServerStatus("Stopped");
+        setClientStatus("Idle");
+        setSystemBadge("Server Stopped");
+        setStatus(result.message || "Server-side process stopped.", "success", "Server Stopped");
+      } catch (error) {
+        setStatus("Stop failed: " + error.message, "error", "Stop Failed");
+      }
+    }
+
+    async function fetchLogs() {
+      try {
+        const response = await fetch("/logs");
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Failed to fetch logs.");
+        setLogs(result.logs || "No logs yet.");
+      } catch (error) {
+        setLogs("Failed to fetch logs: " + error.message);
+      }
+    }
+
+    function startLogsPolling() {
+      if (logsInterval) clearInterval(logsInterval);
+      fetchLogs();
+      logsInterval = setInterval(fetchLogs, 1500);
+    }
+
+    applyButtonLabels();
+    attachResultsControls();
+    updateResultsDashboardVisibility();
+    refreshActivityMeta("Waiting");
+    reloadConfig();
+    startLogsPolling();
+  </script>
+</body>
+</html>
